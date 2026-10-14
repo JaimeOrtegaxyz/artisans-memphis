@@ -46,7 +46,8 @@ class ReleaseTests(unittest.TestCase):
             path=OUT/'drawings'/(row['number']+'_'+row['slug']+'.png')
             with Image.open(path) as im:
                 self.assertEqual(im.size,(2400,1800)); im.verify()
-        self.assertLessEqual({p.name for p in OUT.iterdir() if p.is_dir()},{'drawings','print','color'})
+        # output/variants/ holds ignored, local-only underside studies (build_memphis.py flags).
+        self.assertLessEqual({p.name for p in OUT.iterdir() if p.is_dir()},{'drawings','print','color','variants'})
 
     def test_renders_and_scene(self):
         for name in ('Memphis_Artisans.png','Memphis_Top.png','Memphis_Underside.png'):

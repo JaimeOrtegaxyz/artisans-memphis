@@ -10,7 +10,8 @@ import struct
 from mathutils import Matrix, Vector
 
 ROOT=os.path.dirname(os.path.abspath(__file__))
-OUT=os.path.join(ROOT,'output','print'); os.makedirs(OUT,exist_ok=True)
+# Next to the opened .blend: output/print for the default build, or a variant's own folder.
+OUT=os.path.join(os.path.dirname(bpy.data.filepath) or os.path.join(ROOT,'output'),'print'); os.makedirs(OUT,exist_ok=True)
 DG=bpy.context.evaluated_depsgraph_get()
 COLLECTION=bpy.data.collections.new('Temporary print export'); bpy.context.scene.collection.children.link(COLLECTION)
 REPORT={'units':'mm','physical_fit_validated':False,'note':'Single-material prototypes. Closed-mesh checks do not establish switch fit, full travel, material strength, or printability on a particular machine.','files':[]}
@@ -78,7 +79,7 @@ for number,filename in CAPS:
     col=next(c for c in bpy.data.collections if c.name.startswith(number+' '))
     objects=[o for o in col.objects if o.type=='MESH']
     if number=='01':
-        structure=[o for o in objects if any(key in o.name for key in ('hollow','MX socket','roof buttress'))]
+        structure=[o for o in objects if any(key in o.name for key in ('hollow','MX socket','roof buttress','underside mark'))]
         export_group(structure,'00_BASE_FIT_TEST.stl')
     export_group(objects,filename)
 REPORT['pass']=all(row['pass'] for row in REPORT['files']) and len(REPORT['files'])==5

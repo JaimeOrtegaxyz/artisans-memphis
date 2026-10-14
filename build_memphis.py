@@ -2,7 +2,13 @@
 import bpy, bmesh, math, random, os
 from mathutils import Vector
 ROOT=os.path.dirname(os.path.abspath(__file__))
-OUT=os.path.join(ROOT,'output'); os.makedirs(OUT,exist_ok=True)
+OUT=os.path.join(ROOT,'output')
+# Underside variants for the maker's-mark study; the default build is unchanged.
+# MEMPHIS_RIBS = axial (current) | fore-aft | diagonal | none; MEMPHIS_MARK = eyes.
+# A variant writes to output/variants/<mark>-<ribs>/ and leaves output/ alone.
+RIBS=os.environ.get('MEMPHIS_RIBS','axial'); MARK=os.environ.get('MEMPHIS_MARK','')
+if RIBS!='axial' or MARK: OUT=os.path.join(OUT,'variants',f'{MARK or "nomark"}-{RIBS}')
+os.makedirs(OUT,exist_ok=True)
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
 for c in list(bpy.data.collections):
     if c.name != 'Collection': bpy.data.collections.remove(c)
@@ -29,6 +35,11 @@ BOSS_D=5.5
 # Clean zone for the ARCH cap's Dalmatian stains: arch/dome center in plan and clearing radius.
 POCKET_CENTER=(0,-4.15)
 POCKET_CLEAR_R=2.7
+# Underside eyes (docs/brand-architecture/underside-mark-spec.md). Model frame: the
+# viewer looking into the underside sees model -X on the right, so the drawing's
+# 15-75 degree slice is 105-165 here. Footprint on the ceiling; flank faces drafted.
+EYE_R=1.10; EYE_CENTERS=((4.60,1.20),(-4.60,1.20)); EYE_NOTCH=(105,165); EYE_APEX_R=.15
+EYE_RELIEF=.25; EYE_DRAFT=12.5
 WALL_DRAFT=math.degrees(math.atan(1.2/(DECK_Z-.35-.7)))
 scene['shell_height_mm']=SHELL_HEIGHT
 scene['deck_z_mm']=DECK_Z
@@ -219,6 +230,38 @@ def rounded_ring(width,r,z):
             a=math.radians(start+i*90/16); pts.append((cx+r*math.cos(a),cy+r*math.sin(a),z))
     return pts
 
+def eye_outline(cx,cy,inset,segments=48):
+    """CCW Pac-Man disc: a full slice to the centre with a rounded tip. Inset shrinks
+    the solid (rim in, slice wider, tip fillet larger about the same centre)."""
+    b0,b1=(math.radians(a) for a in EYE_NOTCH); half=(b1-b0)/2; mid=b0+half
+    r=EYE_R-inset; fr=EYE_APEX_R+inset; d=EYE_APEX_R/math.sin(half)
+    start=b1+math.asin(inset/r); end=b0-math.asin(inset/r)+2*math.pi
+    pts=[(r*math.cos(start+(end-start)*j/segments),r*math.sin(start+(end-start)*j/segments)) for j in range(segments+1)]
+    # Tip fillet, clockwise about its centre on the bisector, from the b0 side to the b1 side.
+    a0=b0-math.pi/2; sweep=-(math.pi-2*half)
+    pts+=[(d*math.cos(mid)+fr*math.cos(a0+sweep*j/8),d*math.sin(mid)+fr*math.sin(a0+sweep*j/8)) for j in range(9)]
+    return [(cx+x,cy+y) for x,y in pts]
+
+def underside_eye(name,cx,cy,material):
+    # Hangs EYE_RELIEF below the cavity ceiling; 0.05 mm buried in the roof for a clean union.
+    ceiling=DECK_Z-1.85; mid=math.radians(sum(EYE_NOTCH)/2)
+    rings=[(ceiling+.05,0),(ceiling,0),(ceiling-EYE_RELIEF,EYE_RELIEF*math.tan(math.radians(EYE_DRAFT)))]
+    outlines=[eye_outline(cx,cy,d) for _,d in rings]; n=len(outlines[0])
+    vs=[(x,y,z) for (z,_),o in zip(rings,outlines) for x,y in o]
+    # Fan caps from a point opposite the notch, where the whole outline is visible.
+    hub=(cx-.3*math.cos(mid),cy-.3*math.sin(mid)); vs+=[(*hub,rings[0][0]),(*hub,rings[-1][0])]
+    last=(len(rings)-1)*n
+    fs=[(j,(j+1)%n,len(vs)-2) for j in range(n)]+[(last+j,last+(j+1)%n,len(vs)-1) for j in range(n)]
+    for k in range(len(rings)-1): fs.extend((k*n+j,k*n+(j+1)%n,(k+1)*n+(j+1)%n,(k+1)*n+j) for j in range(n))
+    ob=mesh(name,vs,fs,material); ob.modifiers.clear()
+    bm=bmesh.new(); bm.from_mesh(ob.data); bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+    for f in bm.faces:
+        if abs(f.normal.z)>.99:
+            f.smooth=False
+            for e in f.edges: e.smooth=False
+    bm.to_mesh(ob.data); bm.free()
+    return ob
+
 def base(label,material):
     # Raise the roof/cavity ceiling together, maintaining the 1.85 mm roof.
     rings=[(14.7,1.05,SKIRT_BOTTOM),(13.5,1.3,DECK_Z-2.15),(13.1,1.4,DECK_Z-1.85),
@@ -272,13 +315,22 @@ def base(label,material):
     # into the roof and inner walls. Their sloped lower edges leave the lower
     # switch-housing cavity open. Keep editable overlaps for fabrication planning.
     profile=[(2.4,DECK_Z-4.0),(7.1,DECK_Z-2.35),(7.1,DECK_Z-1.7),(2.4,DECK_Z-1.7)]
-    rv=[(x,y,z) for y in (-.55,.55) for x,z in profile]
-    rf=[tuple(range(4)),tuple(reversed(range(4,8)))]
-    rf.extend((j,j+4,(j+1)%4+4,(j+1)%4) for j in range(4))
-    for angle,direction in [(0,'+X'),(math.pi/2,'+Y'),(math.pi,'-X'),(3*math.pi/2,'-Y')]:
+    if RIBS=='diagonal':
+        # Same underside slope, run on to the corner fillet (it fuses with the wall there).
+        profile=[(2.4,DECK_Z-4.0),(7.1,DECK_Z-2.35),(9.4,DECK_Z-2.35),(9.4,DECK_Z-1.7),(2.4,DECK_Z-1.7)]
+    n=len(profile); rv=[(x,y,z) for y in (-.55,.55) for x,z in profile]
+    rf=[tuple(range(n)),tuple(reversed(range(n,2*n)))]
+    rf.extend((j,j+n,(j+1)%n+n,(j+1)%n) for j in range(n))
+    layout={'axial':[(0,'+X'),(90,'+Y'),(180,'-X'),(270,'-Y')],'fore-aft':[(90,'+Y'),(270,'-Y')],
+            'diagonal':[(45,'+X+Y'),(135,'-X+Y'),(225,'-X-Y'),(315,'+X-Y')],'none':[]}[RIBS]
+    for angle,direction in layout:
         rib=mesh(label+' | roof buttress '+direction,rv,rf,material,.14)
-        rib.rotation_euler.z=angle
+        rib.rotation_euler.z=math.radians(angle)
         rib['engineering_note']='1.10 mm nominal rib; overlaps boss, roof and inner wall. Sloped underside; lowest Z=6.05 mm. Validate full switch travel before fabrication.'
+    if MARK=='eyes':
+        for side,(cx,cy) in zip('LR',EYE_CENTERS):
+            eye=underside_eye(label+' | underside mark eye '+side,cx,cy,material)
+            eye['mark_note']=f'Pie-cut eye, {2*EYE_R:.2f} mm footprint, raised {EYE_RELIEF} mm from the ceiling, {EYE_DRAFT} degree draft; L/R as seen looking into the underside.'
     shell['shell_height_mm']=SHELL_HEIGHT; shell['deck_z_mm']=DECK_Z; shell['wall_draft_deg']=WALL_DRAFT
     shell['dimensions_mm']=f'18 x 18 skirt; 15 x 15 deck; physical base height {SHELL_HEIGHT} mm; deck Z={DECK_Z}; wall draft {WALL_DRAFT:.1f} degrees; 19.05 mm pitch; open underside'
     return shell
@@ -372,4 +424,12 @@ cam.location=(28,-40,-65); aim(cam,(0,0,3)); camdata.ortho_scale=60
 area('Underside inspection',(-20,-30,-50),26000,45,(1,1,1),target=(0,0,3))
 scene.render.resolution_x=900 if draft else 1600; scene.render.resolution_y=scene.render.resolution_x; scene.cycles.samples=16 if draft else 64
 scene.render.filepath=os.path.join(OUT,'Memphis_Underside.png'); bpy.ops.render.render(write_still=True)
+if MARK:
+    # Straight into the underside, front wall at the bottom, viewer's right = model -X (the spec's frame).
+    cam.rotation_euler=(math.pi,0,math.pi); cam.location=(0,0,-60); camdata.ortho_scale=42
+    scene.render.filepath=os.path.join(OUT,'Memphis_Underside_Mark.png'); bpy.ops.render.render(write_still=True)
+    # One cap close up, with a light low enough to rake the 0.25 mm relief.
+    x,y=origins[0]; cam.location=(x,y,-60); camdata.ortho_scale=20.5
+    area('Underside raking',(x+24,y+14,-12),9000,10,(1,.96,.9),target=(x,y,8))
+    scene.render.filepath=os.path.join(OUT,'Memphis_Underside_Mark_Detail.png'); bpy.ops.render.render(write_still=True)
 print('MEMPHIS_COMPLETE')

@@ -39,6 +39,7 @@ Rounded motifs use broad 0.6 mm shoulder rolls. Glazed relief has a subtle 0.12 
 - Socket parameters live at the top of `build_memphis.py` (`CROSS_*`, `SOCKET_DEPTH`, `LEAD_IN`, `BOSS_D`).
 - Four 1.10 mm nominal-width radial ribs tie the boss into the roof and inner walls. Lower edges slope upward toward the walls; their lowest nominal Z is approximately 6.05 mm. Small 0.14 mm radii soften the braces.
 - The ribs are permanent structural geometry, **not removable slicer supports**. They intentionally occupy the upper cavity to leave the lower housing space open.
+- Underside-mark study (`docs/brand-architecture/underside-mark-spec.md`): `MEMPHIS_MARK=eyes` adds the two raised pie-cut eyes beside the boss, and `MEMPHIS_RIBS=fore-aft|diagonal|none` swaps the rib layout (default `axial`, as above). A variant build writes to the ignored `output/variants/<mark>-<ribs>/`, adds two straight-on underside renders, and leaves `output/` untouched. `export_prints.py` run on that variant's `.blend` writes its STLs beside it.
 
 These dimensions have not been physically validated for fit, full travel, fatigue, or strength. Test against the exact switch and printing/casting process.
 
