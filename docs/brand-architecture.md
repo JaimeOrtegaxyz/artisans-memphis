@@ -1,8 +1,16 @@
 # Brand architecture: Memphis keycaps, Graph-Paper Universe mats, SONA
 
-**Status:** working memo, 2026-10-13. Nothing here renames a repo, a product or a folder. The one thing on a clock is the underside mark (section 3), because the supplier confirmed the mould can carry it and the keycaps are being redone anyway.
+**Status:** working memo, 2026-10-13; decisions recorded the same day (see "Decisions taken" below). Nothing here renames a repo, a product or a folder. The one thing on a clock is the underside mark (section 3), because the supplier confirmed the mould can carry it and the keycaps are being redone anyway.
 
-Sketches referenced below live in [`brand-architecture/`](brand-architecture/). They are rough concepts drawn to scale, not approved marks.
+Sketches referenced below live in [`brand-architecture/`](brand-architecture/). The concept sheets are rough; the chop artwork and the [tooling spec](brand-architecture/underside-mark-spec.md) are supplier-ready.
+
+## Decisions taken, 2026-10-13
+
+1. **Architecture: a house of products, on the Rama Works model.** One house (name pending) that manufactures the keyboard, the mats and the artisan caps, the way Rama Works made the Kara and its other boards plus objects around them. SONA (or its cleared successor name) is a **product name under the house**, not the parent. This is architecture (b), endorsed, with the house kept visible enough that it can grow toward (a) if the products earn it. Section 2 is written against this model.
+2. **Two names, one search.** A house name and a keyboard model name, cleared separately, launched as "[Model], by [House]".
+3. **Character: undecided.** The megaphone-switch character reads as musical and may fit SONA as its icon, but SONA has nothing visual decided yet, and if SONA adopts it the whole house would have to work under that assumption. For now it stays mats-adjacent.
+4. **This mould gets the neutral chop (B).** Rounded-square cartouche around a plus stem; letterless; keeps every option above open. **Stem and bell (A) becomes the pick if SONA adopts the character**; it would then go into a later tool, not this one.
+5. **Ribs are redone for the mark:** a rib-free front pocket with a 6 × 3 mm envelope (three ribs rotated to the rear/left/right wall midpoints, or ribless, supplier's call). Spec, SVG and DXF in `brand-architecture/`.
 
 ---
 
@@ -36,6 +44,8 @@ Memphis has **no ink line, no face, no cream canvas, and a gloss finish**. The m
 ## 2. Three architectures, applied
 
 Working placeholder for the umbrella: **"the House"**. Not a name.
+
+**Chosen 2026-10-13: (b), as a house of products.** The reference is Rama Works: a maker's house whose name sits on the box and the badge, with the Kara, the M60, the Koyu and a drawer of small objects each carrying its own product name underneath. Applied here: the House makes "[Model]" (the keyboard, currently codenamed SONA), the Graph-Paper Universe mats, and the Memphis artisan collection. Each product keeps its own name and its own face; the House is the constant signature. The three options are kept below for the record and because the (a)/(b) boundary is where the house name will be tested when the keyboard campaign copy is written.
 
 ### (a) Branded house: one umbrella brand
 
@@ -96,7 +106,7 @@ Numbers from `build_memphis.py` and `MODEL_NOTES.md`; see [`brand-architecture/u
 | Roof thickness | ~1.85 mm | A recessed mark must stay ≤ 0.3 mm deep; a raised one costs nothing structurally |
 | Switch travel | 4 mm; boss already dips 0.2–0.4 mm into the housing at bottom-out | A roof-mounted mark sits 2.3 mm above the lowest rib edge. If the ribs clear the housing, a ≤ 0.3 mm mark on the roof clears by > 2 mm. **Still run the full-travel clearance check in CAD and on marked vs unmarked samples**; "fits in plan view" is not clearance |
 
-Because the caps are being redone anyway, the honest recommendation is to **spec the mark envelope as a requirement of the redo** rather than squeeze it into the current pockets: reserve one rib-free pocket (the front one, so the mark reads upright when the cap is held with its front edge toward you), keep the other three ribs, and give the mark a **6 × 3 mm landscape envelope**. The fan variant below exists as the fallback if the ribs must stay as they are.
+Because the caps are being redone anyway, the honest recommendation is to **spec the mark envelope as a requirement of the redo** rather than squeeze it into the current pockets: reserve a rib-free front pocket (so the mark reads upright when the cap is held with its front edge toward you) with a **6 × 3 mm envelope**, and either rotate the ribs so three run to the rear, left and right wall midpoints, or go ribless if the supplier's material allows. The current diagonal ribs leave under 5 mm between them at the boss, so "keep three of the four" does not work. **Decided 2026-10-13: redo the ribs.** The fan variant below is kept only as history.
 
 ### 3.2 Relief spec (works for cast resin, PolyJet, injection and engraved metal)
 
@@ -123,14 +133,18 @@ Drawn to scale in [`brand-architecture/mark-concepts.png`](brand-architecture/ma
 
 ### 3.4 Pick
 
-**A, stem and bell, landscape version, with the fan as the fallback.** Reasons, in order:
+**Decided 2026-10-13: B, the chop, goes in this mould.** Jaime's reasoning: the character is still mats-adjacent and SONA has nothing visual decided; casting the character's silhouette now would commit the house to it before SONA has chosen. B is letterless and neutral, so it survives every answer to decision 1. Final artwork: 3.00 mm square, 0.45 mm ring, 0.65 / 0.20 mm corner radii, 1.30 × 0.45 mm plus, 0.40 mm gap; see [`brand-architecture/chop-B.svg`](brand-architecture/chop-B.svg), [`chop-B.dxf`](brand-architecture/chop-B.dxf), [`chop-B-sheet.png`](brand-architecture/chop-B-sheet.png) and the [tooling spec](brand-architecture/underside-mark-spec.md).
+
+**A, stem and bell, becomes the pick if SONA adopts the character.** It would then be cut into a later tool (or the next revision of this one), not retrofitted. The original case for A is kept below because it is the case that will be re-argued at that point.
+
+Original recommendation (before the decision): A, landscape version, with the fan as the fallback. Reasons, in order:
 
 1. It is the only direction that is *derived from* the character family without *being* a character, which is exactly what a mark that must serve (a) and (b) needs. Promote it later and the eyes and housing come back; leave it as a chop and it is a quiet maker's stamp.
 2. It encodes the one claim that is true of all three objects (the switch sings) rather than a claim that is true of one (the mats' cartoon world, or Memphis's palette).
 3. It is castable: two masses, every stroke ≥ 0.4 mm, no counters.
 4. Jaime already saw potential in this creature as a logo direction. This is the smallest commitment that keeps that door open; **it does not approve the thockophone as the logo.**
 
-If Jaime decides in section 4 that the thockophone belongs to the mats and not to the House, drop to **B** without regret. Do not pick C or D for the mould.
+Do not pick C or D for any mould.
 
 ---
 
@@ -140,26 +154,26 @@ If Jaime decides in section 4 that the thockophone belongs to the mats and not t
 
 **Start endorsed (b), built to be promotable to a branded house (a).** Concretely:
 
-- Put the stem-and-bell chop in the mould now, under the rules in 3.2. It is a maker's signature on day one; nothing else is decided by it.
+- Put a letterless chop in the mould now, under the rules in 3.2 (decided: B). It is a maker's signature on day one; nothing else is decided by it.
 - Run **one** naming exercise before the keyboard's interest check, with **two outputs**: a maker/house name and a keyboard model name. Launch the keyboard as "[Model], by [House]". Codex's warning is the right one: a campaign only builds umbrella equity if the campaign teaches the umbrella relationship. If the keyboard ships as "[Name]" alone, "[Name] Memphis" later sounds like a keyboard accessory.
 - Keep Memphis visually sovereign: the House appears on the underside, the packaging and the shop, never on the cap's top surface, and Memphis's photography stays Memphis.
 - Decide (a) vs (b) for real at the moment the campaign copy is written, not now. By then sona40's packaging will have shown whether the character family carries a product, and the chop will have been in hand for months.
 
 Why not (a) now: there is no name, no clearance, and no public product; a branded house with an unknown name has nothing to lend. Why not (c): it throws away the only free marketing a solo maker has, which is that one audience (keyboard people who like playful objects) wants all three things.
 
-### Decisions for Jaime
+### Decisions for Jaime (answered 2026-10-13; answers in bold at the top of each)
 
-**1. Does the thockophone belong to the mats, or to the House?**
+**1. Does the thockophone belong to the mats, or to the House?** → **Undecided; leans "SONA's icon" if SONA adopts it. Mould gets B.**
    - *House.* The stem-and-bell chop goes in the mould; the thockophone family becomes the house cast; SONA packaging gets a character. (Recommended, conditional on 3.3's proportion test.)
    - *Mats only.* The chop is **B** (rounded square + plus) or **E** (abstract stamp); the character family stays a Graph-Paper Universe asset; SONA finds its own mascot or none.
    - *Undecided.* Still pick B for the mould; it is the only direction that is neutral enough to survive either answer.
 
-**2. Mould geometry: redo the ribs for the mark, or fit the mark to the ribs?**
+**2. Mould geometry: redo the ribs for the mark, or fit the mark to the ribs?** → **Redo: rib-free 6 × 3 mm front pocket.**
    - *Redo.* Reserve one rib-free front pocket, 6 × 3 mm envelope, landscape mark. Needs a CAD pass in `build_memphis.py` and the supplier's confirmation that three ribs suffice (or that their process does not need the ribs at all; many artisan casters use a solid roof and no ribs).
    - *Keep.* Fan variant, 4.6 × 2.8 mm, in the front pocket. No structural change; the mark is smaller and shallower-reading.
    - Either way: confirm with the supplier their minimum raised feature and whether they prefer raised or recessed; run the full-travel clearance check.
 
-**3. Name the maker and the model separately, or let one word do both?**
+**3. Name the maker and the model separately, or let one word do both?** → **Two names; house of products on the Rama Works model, SONA a product under it.**
    - *Two names* ("[Model], by [House]"). One search, two clearances, roughly double the clearance cost (~$1–2K each per FOUNDATION §3.5). Keeps every architecture open. (Recommended.)
    - *One name* (the keyboard's name is the House). Cheaper and simpler, and it is exactly what (a) looks like, but it commits to (a) before the character family and the chop have been tested on a real product.
 
