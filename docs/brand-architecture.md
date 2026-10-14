@@ -10,7 +10,8 @@ Sketches referenced below live in [`brand-architecture/`](brand-architecture/). 
 2. **Two names, one search.** A house name and a keyboard model name, cleared separately, launched as "[Model], by [House]".
 3. **Character: undecided.** The megaphone-switch character reads as musical and may fit SONA as its icon, but SONA has nothing visual decided yet, and if SONA adopts it the whole house would have to work under that assumption. For now it stays mats-adjacent.
 4. **This mould gets the neutral chop (B).** Rounded-square cartouche around a plus stem; letterless; keeps every option above open. **Stem and bell (A) becomes the pick if SONA adopts the character**; it would then go into a later tool, not this one.
-5. **Ribs are redone for the mark:** a rib-free front pocket with a 6 × 3 mm envelope (three ribs rotated to the rear/left/right wall midpoints, or ribless, supplier's call). Spec, SVG and DXF in `brand-architecture/`.
+5. **Pie-cut eyes (C) evaluated at Jaime's request** (3.5): manufacturable at Ø2.0 mm, artwork supplied, but it commits the house to a character-led identity before SONA has decided, so the recommendation stays B. House tone recorded in 3b: playful character, rigorous craft.
+6. **Ribs are redone for the mark:** a rib-free front pocket with a 6 × 3 mm envelope (three ribs rotated to the rear/left/right wall midpoints, or ribless, supplier's call). Spec, SVG and DXF in `brand-architecture/`.
 
 ---
 
@@ -144,9 +145,30 @@ Original recommendation (before the decision): A, landscape version, with the fa
 3. It is castable: two masses, every stroke ≥ 0.4 mm, no counters.
 4. Jaime already saw potential in this creature as a logo direction. This is the smallest commitment that keeps that door open; **it does not approve the thockophone as the logo.**
 
-Do not pick C or D for any mould.
+Do not pick D for any mould. C is evaluated properly in 3.5, because Jaime liked it.
+
+### 3.5 The pie-cut eyes, evaluated (added 2026-10-13)
+
+Jaime's reaction to the concept sheet: the two pie-cut eyes would be cute, "but then I guess the brand would have to lean over there maybe?" Yes, and that is the whole question. Taking it in two parts.
+
+**Does it work physically?** Not as sketched; yes with changes. The 1.4 mm discs on the concept sheet have a wedge that narrows to zero at the centre, which is a cast-flash trap and below the 0.40 mm floor. Made honest: two **Ø2.0 mm** discs 0.8 mm apart, notch from 20° to 70°, mouth 0.85 mm, apex truncated at r = 0.5 so the inner edge is 0.42 mm. Total 4.8 × 2.0 mm; fits the 6 × 3 mm envelope with margin. Artwork: [`eyes-C.svg`](brand-architecture/eyes-C.svg), [`eyes-C.dxf`](brand-architecture/eyes-C.dxf), [`eyes-C-sheet.png`](brand-architecture/eyes-C-sheet.png); spec addendum in [`underside-mark-spec.md`](brand-architecture/underside-mark-spec.md) §9. Legibility caveat: in single-material relief there is no cream sclera and no ink outline, so each eye is a raised dot with a notch. Under raking light on gloss it reads as a face from 30 cm; on cobalt or black it reads as two dots until you know. The chop has the same problem and does not need to be read as anything, which is the honest difference.
+
+**What does it commit the house to?** A character-led house. Two eyes on the underside of a Memphis cap say "there is a creature in here", and the house that signs that way has to keep creatures around: on the box, on the keyboard badge, on the site. That is a legitimate house (the mats already have the cast for it), but it is the one decision Jaime has explicitly left open (decision 1), and the eyes are the mats' facial grammar specifically, pie-cut pupils being the shared property of the whole rubber-hose revival besides. It also quietly settles what SONA's icon is before SONA has drawn anything.
+
+**Honest take: stay neutral (B) for this mould.** The trade-off in one paragraph: the eyes are the more charming mark, they are the one direction that literally embodies the "body you only meet when you lift it" idea, and if the house ends up character-led they will look inevitable. Against that: they are a marginal cast where B is a safe one; they are the mats' grammar, not yet the house's; and they decide the open question by tooling rather than by design. The cost of B now is small and reversible (a chop can be replaced in the next tool, and Memphis caps will have more than one tool in their life); the cost of eyes now is a commitment made in the one place it cannot be edited. If SONA adopts the character, the next tool gets A or a face. One useful middle option for later, not now: the chop's rounded square with two pie-cut eyes inside instead of the plus, which is the house's keycap character reduced to a stamp; it would be the natural promotion of B once decision 1 is "character-led".
 
 ---
+
+## 3b. Tone: playful character, rigorous craft (added 2026-10-13)
+
+Jaime does not imagine the house being as serious as Rama Works, but he values Rama's commitment to very good design. The house tone, then: **playful in what it makes, serious in how it makes it.** The play lives in the objects and the characters; the seriousness lives in tolerances, finish, documentation and type. Never the reverse (serious objects with jokey branding is the failure mode of most "fun" hardware).
+
+- **Type.** One quiet, well-set sans for everything written: badge, box, spec sheets, site, this memo. No display face, no hand-lettering in the identity; the mats' speech-bubble lettering stays inside the illustrations. The type is where the craft shows; the characters are where the play shows. They do not swap jobs.
+- **Form.** Honest materials that look like what they are (molded plastic as plastic, cast resin as resin, as sona40 already says), generous radii, visible and deliberate part lines, dense in the hand. Precision is the premium signal across all three products, including the toy-register ones: a toy made to Naef tolerances is the house in one object.
+- **Color.** A few saturated solids on a quiet ground, in every product. The palettes differ (Memphis, mats, SONA each have their own) and are not to be unified; what is shared is the restraint, not the swatches.
+- **Character use.** Characters appear where the hand is not: packaging, mats, site, campaign video, instruction cards. They do not appear on the Memphis object, and on SONA only as a badge-sized icon if SONA adopts one. The house signature on objects is the chop, which is deliberately not a character. If decision 1 lands on "character-led", the chop can be promoted to a face (3.5) and the rule above relaxes one notch, not more.
+- **How Memphis coexists.** Memphis is the house's rigour shown as sculpture: no ink, no face, gloss, Memphis Milano palette. The house frames it (box, chop, shop page) and never decorates it. A customer should be able to buy the Memphis set and never meet a cartoon, and still feel the same hand that made the keyboard. That is the test of the tone: the seriousness must be legible on the product that has none of the play.
+- **Voice in words.** Short, specific, factual, a little dry; the humour is in the objects. The existing repo READMEs are already close to this.
 
 ## 4. Recommendation, and the decisions only Jaime can make
 

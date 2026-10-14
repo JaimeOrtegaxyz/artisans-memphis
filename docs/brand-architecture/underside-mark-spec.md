@@ -74,3 +74,7 @@ Before cutting the mould, confirm in CAD that with the intended MX-style switch 
 3. Rib plan for the production cap (three ribs with rib-free front pocket, or ribless), with wall and roof thicknesses.
 4. The clearance figure from section 7.
 5. One marked fit-test base before the decorated set.
+
+## 9. Alternative artwork C (only if we tell you to use it)
+
+The default artwork is section 2. We may substitute `eyes-C.dxf` / `eyes-C.svg`: two Ø2.00 mm discs on the same centreline, centres 2.80 mm apart (0.80 mm between discs), each with a notch from 20° to 70° measured from the +X axis toward the boss, notch mouth 0.85 mm at the rim, apex truncated at r = 0.50 mm (inner edge 0.42 mm). Overall 4.80 × 2.00 mm. Same relief, draft, position, orientation, tolerances and clearance check as sections 3–7; the notch is the smallest gap (0.42 mm). Quote it as the same operation; please flag if the notch is harder to hold than the chop's 0.40 mm gap.
