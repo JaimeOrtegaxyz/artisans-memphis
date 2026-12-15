@@ -35,15 +35,18 @@ BOSS_D=5.5
 # Clean zone for the ARCH cap's Dalmatian stains: arch/dome center in plan and clearing radius.
 POCKET_CENTER=(0,-4.15)
 POCKET_CLEAR_R=2.7
-# Underside eyes (docs/brand-architecture/underside-mark-spec.md). Model frame: the
+# Underside eyes (docs/brand-architecture/underside-mark-spec.md, rev C). Model frame: the
 # viewer looking into the underside sees model -X on the right, so the drawing's
-# 15-75 degree slice is 105-165 here. Footprint on the ceiling; flank faces drafted.
-EYE_R=1.10; EYE_CENTERS=((4.60,1.20),(-4.60,1.20)); EYE_NOTCH=(105,165); EYE_APEX_R=.15
-EYE_RELIEF=.25; EYE_DRAFT=12.5
+# 15-75 degree slice is 105-165 here. Debossed into the roof, up in the two rear corners:
+# straight walls EYE_DEPTH deep at the rim, floor a shallow spherical dish EYE_SAG deeper
+# at the eye centre.
+EYE_R=2.00; EYE_CENTERS=((3.95,3.95),(-3.95,3.95)); EYE_NOTCH=(105,165); EYE_APEX_R=.25
+EYE_DEPTH=.30; EYE_SAG=.20
 WALL_DRAFT=math.degrees(math.atan(1.2/(DECK_Z-.35-.7)))
 scene['shell_height_mm']=SHELL_HEIGHT
 scene['deck_z_mm']=DECK_Z
 scene['wall_draft_deg']=WALL_DRAFT
+scene['roof_ribs']=RIBS
 scene['socket']={'cross_length_mm':CROSS_LENGTH,'arm_x_mm':CROSS_ARM_X,'arm_y_mm':CROSS_ARM_Y,'depth_mm':SOCKET_DEPTH,'mouth_z_mm':SOCKET_BOTTOM,'seat_z_mm':SOCKET_SEAT_Z,'lead_in_mm':LEAD_IN,'boss_d_mm':BOSS_D}
 scene['height_reference']='9.8 mm plain deck target, informed by GMK-based KeyV2 Cherry R1 and owner measurement; not a certified Cherry specification.'
 
@@ -242,24 +245,23 @@ def eye_outline(cx,cy,inset,segments=48):
     pts+=[(d*math.cos(mid)+fr*math.cos(a0+sweep*j/8),d*math.sin(mid)+fr*math.sin(a0+sweep*j/8)) for j in range(9)]
     return [(cx+x,cy+y) for x,y in pts]
 
-def underside_eye(name,cx,cy,material):
-    # Hangs EYE_RELIEF below the cavity ceiling; 0.05 mm buried in the roof for a clean union.
-    ceiling=DECK_Z-1.85; mid=math.radians(sum(EYE_NOTCH)/2)
-    rings=[(ceiling+.05,0),(ceiling,0),(ceiling-EYE_RELIEF,EYE_RELIEF*math.tan(math.radians(EYE_DRAFT)))]
-    outlines=[eye_outline(cx,cy,d) for _,d in rings]; n=len(outlines[0])
-    vs=[(x,y,z) for (z,_),o in zip(rings,outlines) for x,y in o]
-    # Fan caps from a point opposite the notch, where the whole outline is visible.
-    hub=(cx-.3*math.cos(mid),cy-.3*math.sin(mid)); vs+=[(*hub,rings[0][0]),(*hub,rings[-1][0])]
-    last=(len(rings)-1)*n
-    fs=[(j,(j+1)%n,len(vs)-2) for j in range(n)]+[(last+j,last+(j+1)%n,len(vs)-1) for j in range(n)]
-    for k in range(len(rings)-1): fs.extend((k*n+j,k*n+(j+1)%n,(k+1)*n+(j+1)%n,(k+1)*n+j) for j in range(n))
-    ob=mesh(name,vs,fs,material); ob.modifiers.clear()
-    bm=bmesh.new(); bm.from_mesh(ob.data); bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
-    for f in bm.faces:
-        if abs(f.normal.z)>.99:
-            f.smooth=False
-            for e in f.edges: e.smooth=False
-    bm.to_mesh(ob.data); bm.free()
+def underside_eye(name,cx,cy):
+    """Cutter for one debossed eye: flat face 0.1 mm below the ceiling, straight walls up
+    into the roof, and a dished far face (deepest at the eye centre). The Pac-Man is
+    star-shaped about its centre, so scaled copies of the outline nest and mesh the dish."""
+    ceiling=DECK_Z-1.85; outline=eye_outline(0,0,0,96); n=len(outline)
+    depth=lambda x,y: EYE_DEPTH+EYE_SAG*(1-(x*x+y*y)/EYE_R**2)
+    scales=[1,.85,.7,.55,.4,.25,.1]
+    vs=[(cx+x,cy+y,ceiling-.1) for x,y in outline]
+    for t in scales: vs+=[(cx+t*x,cy+t*y,ceiling+depth(t*x,t*y)) for x,y in outline]
+    vs.append((cx,cy,ceiling+EYE_DEPTH+EYE_SAG)); top=len(vs)-1
+    fs=[tuple(reversed(range(n)))]
+    for k in range(len(scales)): fs.extend((k*n+j,k*n+(j+1)%n,(k+1)*n+(j+1)%n,(k+1)*n+j) for j in range(n))
+    last=len(scales)*n; fs.extend((last+j,last+(j+1)%n,top) for j in range(n))
+    ob=mesh(name,vs,fs,None); ob.modifiers.clear()
+    bm=bmesh.new(); bm.from_mesh(ob.data); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(ob.data); bm.free()
+    # Walls flat-shaded so the pocket edge stays crisp; the dish stays smooth.
+    for p in ob.data.polygons: p.use_smooth=abs(p.normal.z)>.5
     return ob
 
 def base(label,material):
@@ -328,9 +330,15 @@ def base(label,material):
         rib.rotation_euler.z=math.radians(angle)
         rib['engineering_note']='1.10 mm nominal rib; overlaps boss, roof and inner wall. Sloped underside; lowest Z=6.05 mm. Validate full switch travel before fabrication.'
     if MARK=='eyes':
+        bpy.context.view_layer.objects.active=shell
+        bpy.ops.object.modifier_apply(modifier='Soft molded edges')
         for side,(cx,cy) in zip('LR',EYE_CENTERS):
-            eye=underside_eye(label+' | underside mark eye '+side,cx,cy,material)
-            eye['mark_note']=f'Pie-cut eye, {2*EYE_R:.2f} mm footprint, raised {EYE_RELIEF} mm from the ceiling, {EYE_DRAFT} degree draft; L/R as seen looking into the underside.'
+            cut=underside_eye('temporary eye cutter '+side,cx,cy)
+            mod=shell.modifiers.new('Underside eye '+side,'BOOLEAN'); mod.operation='DIFFERENCE'; mod.solver='EXACT'; mod.object=cut
+            bpy.ops.object.modifier_move_to_index(modifier=mod.name,index=0)
+            bpy.ops.object.modifier_apply(modifier=mod.name); bpy.data.objects.remove(cut,do_unlink=True)
+        shell['mark_note']=(f'Two debossed pie-cut eyes, {2*EYE_R:.2f} mm, centres (+/-{EYE_CENTERS[0][0]:.2f}, {EYE_CENTERS[0][1]:.2f}); '
+            f'straight walls {EYE_DEPTH} mm deep at the rim, dished floor {EYE_DEPTH+EYE_SAG:.2f} mm deep at the centre.')
     shell['shell_height_mm']=SHELL_HEIGHT; shell['deck_z_mm']=DECK_Z; shell['wall_draft_deg']=WALL_DRAFT
     shell['dimensions_mm']=f'18 x 18 skirt; 15 x 15 deck; physical base height {SHELL_HEIGHT} mm; deck Z={DECK_Z}; wall draft {WALL_DRAFT:.1f} degrees; 19.05 mm pitch; open underside'
     return shell
@@ -349,7 +357,16 @@ for i in range(4):
         shell.data.materials[0]=spotted; shell.data.materials.append(cream)
         # Keep the internal cavity and bottom lip clean porcelain; exterior stains
         # continue seamlessly over the top shoulder and tapered outer walls.
-        for p in list(shell.data.polygons)[:193]: p.material_index=1
+        if MARK:
+            # The mark's boolean reorders faces, so pick the cavity and bottom lip by place:
+            # inside the line halfway between the inner and outer walls, or facing down at the skirt.
+            def cavity(p):
+                x,y,z=p.center; edge=max(abs(x),abs(y))
+                return (p.normal.z<-.9 and z<.5) or (z<DECK_Z-1.0 and edge<(7.35-.6*(z-.25)/7.65+8.9-1.1*(z-.25)/9.45)/2)
+            for p in shell.data.polygons:
+                if cavity(p): p.material_index=1
+        else:
+            for p in list(shell.data.polygons)[:193]: p.material_index=1
         shell['pigmentation']='Continuous object-space Dalmatian glaze on top AND exterior side walls; clean underside; not raised geometry'
         shell['arch_layout']='Arch and dome share center (0,-4.15) in plan. Inner R3.35, outer R7.0, dome R2.5: nominal radial gap .85 on curved crown, band width 3.65. Short legs 2.15 mm; terminals Y=-6.3.'
     elif i==1:

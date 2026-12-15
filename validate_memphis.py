@@ -29,7 +29,7 @@ for col in bpy.data.collections:
                'roof_rib_count':sum('roof buttress' in o.name for o in col.objects)}
         check['pass']=(abs(check['base_height_mm']-9.8)<.001 and abs(check['socket_seat_z_mm']-spec['seat_z_mm'])<.001 and abs(check['socket_mouth_z_mm']-spec['mouth_z_mm'])<.001
                        and abs(length-spec['cross_length_mm'])<.001 and abs(arm_x-spec['arm_x_mm'])<.001 and abs(arm_y-spec['arm_y_mm'])<.001
-                       and abs(check['boss_d_mm']-spec['boss_d_mm'])<.001 and check['roof_rib_count']==4)
+                       and abs(check['boss_d_mm']-spec['boss_d_mm'])<.001 and check['roof_rib_count']=={'fore-aft':2,'none':0}.get(bpy.context.scene.get('roof_ribs','axial'),4))
         report['engineering_checks'].append(check)
 report['pass']=all(o['non_manifold_edges']==0 and o['volume_mm3']>0 for o in report['objects']) and all(c['pass'] for c in report['engineering_checks'])
 path=os.path.join(os.path.dirname(bpy.data.filepath),'Geometry_Check.json')
